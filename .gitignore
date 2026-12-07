@@ -29,3 +29,11 @@ Thumbs.db
 
 # Environment
 .env
+.env.local
+.env.prod
+.env.backup
+.env.*.backup
+
+# Large local binaries / trusted setup
+circom.exe
+*.ptau

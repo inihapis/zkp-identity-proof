@@ -60,8 +60,13 @@ template MerkleTreeInclusionProof(levels) {
 }
 
 template IdentityMerkleProof(levels) {
-    // Public input
+    // Public inputs
     signal input merkleRoot;
+    signal input nonce;
+
+    // Public outputs
+    signal output leaf;
+    signal output nullifier;
 
     // Private inputs - Identity data
     signal input nik;
@@ -86,6 +91,14 @@ template IdentityMerkleProof(levels) {
     leafHasher.inputs[0] <== identityHasher.out;
     leafHasher.inputs[1] <== salt;
     leafHasher.inputs[2] <== 1; // status: 1 = active, 0 = revoked
+    leaf <== leafHasher.out;
+
+    // Step 2b: Compute unique nullifier per session/nonce to prevent replay attacks
+    component nullifierHasher = Poseidon(3);
+    nullifierHasher.inputs[0] <== identityHasher.out;
+    nullifierHasher.inputs[1] <== salt;
+    nullifierHasher.inputs[2] <== nonce;
+    nullifier <== nullifierHasher.out;
 
     // Step 3: Verify Merkle tree inclusion
     component merkleProof = MerkleTreeInclusionProof(levels);
@@ -100,4 +113,4 @@ template IdentityMerkleProof(levels) {
 }
 
 // Main circuit instantiation with 16 levels (supports up to 65,536 identities)
-component main { public [merkleRoot] } = IdentityMerkleProof(16);
+component main { public [merkleRoot, nonce] } = IdentityMerkleProof(16);
