@@ -37,3 +37,5 @@ Thumbs.db
 # Large local binaries / trusted setup
 circom.exe
 *.ptau
+.env.testing
+.env.testing.*
